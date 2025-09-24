@@ -48,7 +48,7 @@ void    unexpected(char c)
 
 int accept(char **s, char c)
 {
-    if (**s)
+    if (**s == c)
     {
         (*s)++;
         return (1);
@@ -79,6 +79,7 @@ node *parse_value(char **s)
 			return NULL;
 		if (!expect(s, ')'))
 			return (destroy_tree(left), NULL);
+		return left;
 	}
 	unexpected(**s);
 	return NULL;
@@ -97,8 +98,6 @@ node *parse_mult(char **s)
 			return (destroy_tree(left), NULL);
 		node n = {MULTI, 0, left, right};
 		left = new_node(n);
-		if (left == NULL)
-			return (destroy_tree(left), NULL);
 	}
 	return left;
 }
@@ -116,17 +115,20 @@ node *parse_expr_r(char **s)
 			return (destroy_tree(left), NULL);
 		node n = {ADD, 0, left, right};
 		left = new_node(n);
-		if (left == NULL)
-			return (destroy_tree(left), NULL);
 	}
 	return left;
 }
 
 node    *parse_expr(char *s)
 {
-	node *ret = parse_value(&s);
-    if (*s) 
+	char *p = s;
+	node *ret = parse_expr_r(&p);
+
+	if (ret == NULL)
+		return NULL;
+    if (*p) 
     {
+	    unexpected(*p);
         destroy_tree(ret);
         return (NULL);
     }
@@ -152,7 +154,7 @@ int main(int argc, char **argv)
         return (1);
     node *tree = parse_expr(argv[1]);
     if (!tree)
-        return (1);
+	    return (1);
     printf("%d\n", eval_tree(tree));
     destroy_tree(tree);
 }
