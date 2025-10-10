@@ -72,7 +72,7 @@ node *parse_value(char **s)
 		(*s)++;
 		return new_node(n);
 	}
-	if (accept(s, '('))
+	while (accept(s, '('))
 	{
 		node *left = parse_expr_r(s);
 		if (left == NULL)
@@ -91,7 +91,7 @@ node *parse_mult(char **s)
 
 	if (!left)
 		return NULL;
-	if (accept(s, '*'))
+	while (accept(s, '*'))
 	{
 		node *right = parse_value(s);
 		if (right == NULL)
@@ -108,7 +108,7 @@ node *parse_expr_r(char **s)
 
 	if (!left)
 		return NULL;
-	if (accept(s, '+'))
+	while (accept(s, '+'))
 	{
 		node *right = parse_mult(s);
 		if (right == NULL)
